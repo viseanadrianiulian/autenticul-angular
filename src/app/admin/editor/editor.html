@@ -1,0 +1,210 @@
+<div class="container page">
+  <a class="back" routerLink="/admin"><app-icon name="back" [size]="18" /> Toate articolele</a>
+
+  @if (source.hasValue() && categories.hasValue()) {
+    @let m = model();
+    <header class="head">
+      <div>
+        <h1>{{ isNew() ? 'Articol nou' : 'Editează articolul' }}</h1>
+        @if (!isNew()) {
+          <p class="muted">
+            <span class="status" [class.published]="m.isPublished">{{ m.isPublished ? 'Publicat' : 'Ciornă' }}</span>
+            @if (m.publishedDate) {
+              · {{ m.isPublished ? 'publicat pe' : 'publicat prima dată pe' }} {{ date(m.publishedDate) }}
+            }
+            · {{ m.viewCount ?? 0 }} citiri
+          </p>
+        }
+      </div>
+      @if (viewLink(); as link) {
+        <a class="btn btn-secondary" [routerLink]="link"><app-icon name="eye" [size]="18" /> Vezi pe site</a>
+      }
+    </header>
+
+    <div #messages class="messages" tabindex="-1">
+      @if (errorMessage()) {
+        <div class="alert alert-error" role="alert">
+          {{ errorMessage() }}
+          @if (errorDetails().length) {
+            <ul>
+              @for (d of errorDetails(); track d) {
+                <li>{{ d }}</li>
+              }
+            </ul>
+          }
+        </div>
+      }
+      @if (savedMessage()) {
+        <p class="alert alert-success" role="status">{{ savedMessage() }}</p>
+      }
+    </div>
+
+    <form class="form" (ngSubmit)="save(m.isPublished)" novalidate>
+      <div class="field">
+        <label for="title">Titlu</label>
+        <input
+          id="title"
+          name="title"
+          class="input input-title"
+          [ngModel]="m.title"
+          (ngModelChange)="update('title', $event)"
+          [attr.maxlength]="titleMax"
+          [attr.aria-invalid]="!!fieldError('title')"
+          aria-describedby="title-error"
+        />
+        <span id="title-error" class="field-error">{{ fieldError('title') }}</span>
+      </div>
+
+      <div class="field">
+        <label for="slug">Adresa (slug)</label>
+        <div class="slug-row">
+          <span class="slug-prefix" aria-hidden="true">/…/</span>
+          <input
+            id="slug"
+            name="slug"
+            class="input"
+            [ngModel]="m.slug"
+            (ngModelChange)="updateSlug($event)"
+            [attr.aria-invalid]="!!fieldError('slug')"
+            aria-describedby="slug-hint slug-error"
+          />
+          <button type="button" class="btn btn-quiet" (click)="regenerateSlug()">Din titlu</button>
+        </div>
+        <span id="slug-hint" class="hint">Se face automat din titlu. Litere mici fără diacritice, cifre și cratime. Schimbarea ei strică linkurile vechi.</span>
+        <span id="slug-error" class="field-error">{{ fieldError('slug') }}</span>
+      </div>
+
+      <div class="field">
+        <label for="category">Subcategorie</label>
+        <select
+          id="category"
+          name="category"
+          class="select"
+          [ngModel]="m.categoryId"
+          (ngModelChange)="update('categoryId', $event)"
+          [attr.aria-invalid]="!!fieldError('category')"
+          aria-describedby="category-error"
+        >
+          <option value="" disabled>Alege…</option>
+          @for (root of categories.value(); track root.id) {
+            <optgroup [label]="root.name">
+              @for (sub of root.children; track sub.id) {
+                <option [value]="sub.id">{{ sub.name }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+        <span id="category-error" class="field-error">{{ fieldError('category') }}</span>
+      </div>
+
+      <div class="field">
+        <label for="description">Rezumat</label>
+        <textarea
+          id="description"
+          name="description"
+          class="textarea short"
+          [ngModel]="m.description"
+          (ngModelChange)="update('description', $event)"
+          [attr.aria-invalid]="!!fieldError('description')"
+          aria-describedby="description-hint description-error"
+        ></textarea>
+        <span id="description-hint" class="hint" [class.over]="m.description.length > descriptionMax">
+          Apare pe carduri și în Google. {{ m.description.length }} / {{ descriptionMax }} caractere.
+        </span>
+        <span id="description-error" class="field-error">{{ fieldError('description') }}</span>
+      </div>
+
+      <div class="field">
+        <span class="label" id="content-label">Conținut (Markdown)</span>
+        <div class="tabs" role="tablist" aria-labelledby="content-label">
+          <button type="button" role="tab" class="tab" [attr.aria-selected]="tab() === 'write'" (click)="tab.set('write')">Scrie</button>
+          <button type="button" role="tab" class="tab" [attr.aria-selected]="tab() === 'preview'" (click)="tab.set('preview')">Previzualizare</button>
+        </div>
+        @if (tab() === 'write') {
+          <textarea
+            id="content"
+            name="content"
+            class="textarea content"
+            aria-labelledby="content-label"
+            [ngModel]="m.content"
+            (ngModelChange)="update('content', $event)"
+            [attr.aria-invalid]="!!fieldError('content')"
+            aria-describedby="content-hint content-error"
+          ></textarea>
+          <span id="content-hint" class="hint">
+            ## Subtitlu · **îngroșat** · *înclinat* · - listă · 1. listă numerotată · &gt; citat · [text](https://adresa)
+          </span>
+        } @else {
+          <div class="preview prose" [innerHTML]="preview()"></div>
+        }
+        <span id="content-error" class="field-error">{{ fieldError('content') }}</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="author">Scris de</label>
+          <input
+            id="author"
+            name="author"
+            class="input"
+            [ngModel]="m.author"
+            (ngModelChange)="update('author', $event)"
+            [attr.aria-invalid]="!!fieldError('author')"
+            aria-describedby="author-error"
+          />
+          <span id="author-error" class="field-error">{{ fieldError('author') }}</span>
+        </div>
+        <div class="field">
+          <label for="reviewedBy">Verificat de</label>
+          <input id="reviewedBy" name="reviewedBy" class="input" [ngModel]="m.reviewedBy" (ngModelChange)="update('reviewedBy', $event)" aria-describedby="reviewed-hint" />
+          <span id="reviewed-hint" class="hint">Nume și calificare. Gol = pe site apare „Încă nu a fost verificat de un specialist”.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="sources">Surse</label>
+        <textarea
+          id="sources"
+          name="sources"
+          class="textarea"
+          [ngModel]="m.sources"
+          (ngModelChange)="update('sources', $event)"
+          [attr.aria-invalid]="!!fieldError('sources')"
+          aria-describedby="sources-hint sources-error"
+        ></textarea>
+        <span id="sources-hint" class="hint">Câte una pe linie. Dacă are link, pune adresa completă (https://…).</span>
+        <span id="sources-error" class="field-error">{{ fieldError('sources') }}</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="tags">Etichete</label>
+          <input id="tags" name="tags" class="input" [(ngModel)]="tagsText" aria-describedby="tags-hint" />
+          <span id="tags-hint" class="hint">Despărțite prin virgulă. Ex: Trimestrul 1, somn</span>
+        </div>
+        <div class="field">
+          <label for="imagePath">Imagine (adresă URL, opțional)</label>
+          <input id="imagePath" name="imagePath" class="input" type="url" [ngModel]="m.imagePath" (ngModelChange)="update('imagePath', $event)" />
+        </div>
+      </div>
+
+      <div class="actions">
+        @if (m.isPublished) {
+          <button type="button" class="btn" [disabled]="saving()" (click)="save(true)">
+            {{ saving() ? 'Se salvează…' : 'Salvează modificările' }}
+          </button>
+          <button type="button" class="btn btn-secondary" [disabled]="saving()" (click)="save(false)">Retrage (fă ciornă)</button>
+        } @else {
+          <button type="button" class="btn" [disabled]="saving()" (click)="save(true)">
+            {{ saving() ? 'Se salvează…' : 'Publică' }}
+          </button>
+          <button type="button" class="btn btn-secondary" [disabled]="saving()" (click)="save(false)">Salvează ciorna</button>
+        }
+      </div>
+    </form>
+  } @else if (source.error() || categories.error()) {
+    <app-error-state title="Nu am putut încărca articolul." (retry)="source.reload(); categories.reload()" />
+  } @else {
+    <app-loading [rows]="6" [height]="56" label="Se încarcă editorul…" />
+  }
+</div>
