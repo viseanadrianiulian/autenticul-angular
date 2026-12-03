@@ -1,1 +1,537 @@
-@import 'bootstrap/scss/bootstrap';
+/*
+ * Autenticul — design 11A (alb + bleu). Sursa de adevăr pentru culori și forme.
+ * O culoare nouă se adaugă aici ca variabilă, nu direct într-o componentă.
+ */
+
+:root {
+  /* Text și suprafețe */
+  --ink: #13263b;
+  --muted: #4e5d6e;
+  --line: #e3eaf2;
+  --surface: #f5f9fd;
+  --white: #ffffff;
+
+  /* Bleu: --bleu doar decorativ (titluri mari, iconițe); --bleu-strong pentru linkuri și butoane */
+  --bleu: #3b8fd9;
+  --bleu-strong: #1c64a8;
+  --bleu-strong-hover: #154f86;
+  --bleu-tint: #eaf4fd;
+  --bleu-tint-2: #d6eafb;
+
+  /* Stări */
+  --danger: #a1261c;
+  --danger-tint: #fdecea;
+  --success: #0f5a44;
+  --success-tint: #ddf1e9;
+  --focus: #1c64a8;
+
+  /* Forme */
+  --radius-sm: 12px;
+  --radius: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --container: 1240px;
+  --reading: 780px;
+
+  --font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* Tonurile subcategoriilor: fundal deschis + text închis, contrast >= 4.5:1 */
+.tone-rose   { --tone-bg: #fceae4; --tone-ink: #8f3420; --tone-text: #5e3a30; --tone-line: #f2cdbf; }
+.tone-blue   { --tone-bg: #e5ecfa; --tone-ink: #1f3f8a; --tone-text: #34415e; --tone-line: #c9d6f2; }
+.tone-amber  { --tone-bg: #fff1c9; --tone-ink: #7a5300; --tone-text: #5c4a1e; --tone-line: #f0dc9e; }
+.tone-green  { --tone-bg: #ddf1e9; --tone-ink: #0f5a44; --tone-text: #2c4a40; --tone-line: #bfe3d4; }
+.tone-violet { --tone-bg: #ece5f9; --tone-ink: #4b2f8a; --tone-text: #42395a; --tone-line: #d6caf0; }
+.tone-bleu   { --tone-bg: var(--bleu-tint); --tone-ink: var(--bleu-strong); --tone-text: var(--muted); --tone-line: var(--bleu-tint-2); }
+
+/* ---------- Bază ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--bleu-strong);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 100;
+  padding: 12px 18px;
+  background: var(--bleu-strong);
+  color: var(--white);
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Layout ---------- */
+
+.container {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.reading {
+  max-width: var(--reading);
+  margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 20px;
+  }
+}
+
+/* Doar vertical: .page stă împreună cu .container, care dă padding-ul lateral. */
+.page {
+  padding-top: 32px;
+  padding-bottom: 72px;
+}
+
+.section-title {
+  margin: 48px 0 20px;
+  font-size: 28px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- Breadcrumb ---------- */
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.breadcrumb li + li::before {
+  content: '/';
+  margin-right: 6px;
+  color: var(--muted);
+}
+
+.breadcrumb a {
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+/* ---------- Butoane ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 2px solid var(--bleu-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bleu-strong);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background: var(--bleu-strong-hover);
+  border-color: var(--bleu-strong-hover);
+  text-decoration: none;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--white);
+  color: var(--bleu-strong);
+}
+
+.btn-secondary:hover {
+  background: var(--bleu-tint);
+  color: var(--bleu-strong-hover);
+}
+
+.btn-quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--bleu-strong);
+  padding-inline: 12px;
+}
+
+.btn-quiet:hover {
+  background: var(--bleu-tint);
+  border-color: transparent;
+}
+
+.link-arrow {
+  font-weight: 700;
+  color: var(--tone-ink, var(--bleu-strong));
+}
+
+/* ---------- Chip-uri ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a.chip:hover {
+  text-decoration: underline;
+}
+
+.chip-tone {
+  background: var(--tone-bg);
+  color: var(--tone-ink);
+}
+
+.chip-outline {
+  border: 1px solid var(--line);
+}
+
+/* ---------- Carduri și liste ---------- */
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+  background: var(--white);
+}
+
+.tone-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px;
+  border-radius: var(--radius-lg);
+  background: var(--tone-bg);
+  color: var(--tone-text);
+}
+
+.tone-card h2,
+.tone-card h3 {
+  color: var(--tone-ink);
+}
+
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 18px;
+}
+
+/* Liste numerotate „cele mai citite” */
+.ranked {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank;
+}
+
+.ranked > li {
+  counter-increment: rank;
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+}
+
+.ranked > li::before {
+  content: counter(rank);
+  min-width: 1.2em;
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--tone-ink, var(--bleu));
+}
+
+.article-link {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.article-meta {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---------- Formulare ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label,
+.field .label {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.field .hint {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #b9c5d3;
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-size: 16px;
+}
+
+.textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 0;
+  border-color: var(--focus);
+}
+
+.input[aria-invalid='true'],
+.textarea[aria-invalid='true'],
+.select[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.alert {
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.alert-error {
+  background: var(--danger-tint);
+  color: var(--danger);
+}
+
+.alert-success {
+  background: var(--success-tint);
+  color: var(--success);
+}
+
+.alert ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  font-weight: 500;
+}
+
+/* ---------- Stări de încărcare și gol ---------- */
+
+.state {
+  padding: 40px 24px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  color: var(--muted);
+}
+
+.state strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-size: 19px;
+}
+
+.skeleton {
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--surface) 0%, var(--bleu-tint) 50%, var(--surface) 100%);
+  background-size: 200% 100%;
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* ---------- Conținutul articolului (Markdown randat) ---------- */
+
+.prose {
+  font-size: 19px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.prose > * + * {
+  margin-top: 1.1em;
+}
+
+.prose h2 {
+  margin-top: 1.8em;
+  font-size: 28px;
+}
+
+.prose h3 {
+  margin-top: 1.5em;
+  font-size: 22px;
+}
+
+.prose h4 {
+  margin-top: 1.3em;
+  font-size: 19px;
+}
+
+.prose a {
+  text-decoration: underline;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 16px 22px;
+  border-left: 4px solid var(--bleu);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bleu-tint);
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2em 0;
+}
+
+.prose code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 0.9em;
+}
