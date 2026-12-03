@@ -1,0 +1,130 @@
+@if (data.hasValue()) {
+  @let a = data.value();
+  <article class="container page" [class]="'tone-' + tone(a.category.color)">
+    <div class="reading">
+      <nav aria-label="Unde te afli">
+        <ol class="breadcrumb">
+          <li><a routerLink="/">Acasă</a></li>
+          <li><a [routerLink]="['/', a.category.parentSlug ?? 'dezvoltare']">{{ a.category.parentName ?? 'Dezvoltare' }}</a></li>
+          <li><a [routerLink]="['/', a.category.parentSlug ?? 'dezvoltare', a.category.slug]">{{ a.category.name }}</a></li>
+        </ol>
+      </nav>
+
+      <header class="head">
+        <a class="chip chip-tone" [routerLink]="['/', a.category.parentSlug ?? 'dezvoltare', a.category.slug]">
+          <app-icon [name]="a.category.icon" [size]="18" />
+          {{ a.category.name }}
+        </a>
+        <h1>{{ a.title }}</h1>
+        @if (a.description) {
+          <p class="lead">{{ a.description }}</p>
+        }
+        <p class="byline">
+          @if (a.author) {
+            <span>Scris de <strong>{{ a.author }}</strong></span>
+          }
+          @if (a.reviewedBy) {
+            <span>Verificat de <strong>{{ a.reviewedBy }}</strong></span>
+          }
+          <span class="nowrap"><app-icon name="clock" [size]="16" /> {{ a.readingMinutes }} min de citit</span>
+          @if (a.publishedDate) {
+            <span>{{ date(a.publishedDate) }}</span>
+          }
+        </p>
+        @if (auth.isAdmin()) {
+          <a class="btn btn-secondary edit" [routerLink]="['/admin/articol', a.id]">
+            <app-icon name="edit" [size]="18" /> Editează articolul
+          </a>
+        }
+      </header>
+
+      @if (a.imagePath) {
+        <img class="cover" [src]="a.imagePath" alt="" loading="lazy" />
+      }
+
+      <div class="prose" [innerHTML]="html()"></div>
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Surse</h2>
+        @if (a.sources.length) {
+          <ol>
+            @for (s of a.sources; track $index) {
+              @let p = sourceParts(s);
+              <li>
+                @if (p.url) {
+                  <a [href]="p.url" rel="noopener noreferrer" target="_blank">{{ p.text }}</a>
+                } @else {
+                  {{ p.text }}
+                }
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="muted">Acest articol nu are încă surse trecute. Le adăugăm la următoarea verificare.</p>
+        }
+      </section>
+
+      <aside class="card factsheet" aria-labelledby="fact-title">
+        <h2 id="fact-title">Fișa articolului</h2>
+        <dl>
+          <div>
+            <dt>Scris de</dt>
+            <dd>{{ a.author || 'Echipa Autenticul' }}</dd>
+          </div>
+          <div>
+            <dt>Verificat de</dt>
+            <dd>{{ a.reviewedBy || 'Încă nu a fost verificat de un specialist.' }}</dd>
+          </div>
+          <div>
+            <dt>Surse</dt>
+            <dd>{{ a.sources.length ? plural(a.sources.length, 'sursă', 'surse') : 'Încă nu are' }}</dd>
+          </div>
+          @if (a.publishedDate) {
+            <div>
+              <dt>Publicat</dt>
+              <dd>{{ date(a.publishedDate) }}</dd>
+            </div>
+          }
+          @if (a.lastModifiedDate && date(a.lastModifiedDate) !== date(a.publishedDate)) {
+            <div>
+              <dt>Actualizat</dt>
+              <dd>{{ date(a.lastModifiedDate) }}</dd>
+            </div>
+          }
+          <div>
+            <dt>Plătit</dt>
+            <dd>Nu. Nimeni nu a plătit pentru acest articol.</dd>
+          </div>
+        </dl>
+        <p class="report">
+          Ai găsit o greșeală sau o informație depășită?
+          <a [href]="reportHref()">Spune-ne</a> și o verificăm.
+        </p>
+      </aside>
+
+      @if (a.tags.length) {
+        <ul class="chips tags" aria-label="Etichete">
+          @for (t of a.tags; track t) {
+            <li class="chip chip-outline">{{ t }}</li>
+          }
+        </ul>
+      }
+
+      <a class="link-arrow back" [routerLink]="['/', a.category.parentSlug ?? 'dezvoltare', a.category.slug]">
+        ← Înapoi la {{ a.category.name }}
+      </a>
+    </div>
+  </article>
+} @else if (notFound()) {
+  <app-not-found title="Articolul nu există." />
+} @else if (data.error()) {
+  <div class="container page">
+    <app-error-state title="Nu am putut încărca articolul." (retry)="data.reload()" />
+  </div>
+} @else {
+  <div class="container page">
+    <div class="reading">
+      <app-loading [rows]="4" [height]="90" label="Se încarcă articolul…" />
+    </div>
+  </div>
+}

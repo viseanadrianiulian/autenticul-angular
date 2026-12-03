@@ -1,0 +1,74 @@
+@if (data.hasValue()) {
+  @let d = data.value();
+  <div class="container page">
+    <header class="head">
+      <nav aria-label="Unde te afli">
+        <ol class="breadcrumb">
+          <li><a routerLink="/">Acasă</a></li>
+          <li aria-current="page">{{ d.category.name }}</li>
+        </ol>
+      </nav>
+      <h1>{{ d.category.name }}</h1>
+      <p class="lead">{{ d.category.description }}</p>
+    </header>
+
+    <section aria-labelledby="subs-title">
+      <h2 id="subs-title" class="section-title">Subcategorii</h2>
+      <ul class="grid-cards subs">
+        @for (sub of d.category.children; track sub.id) {
+          <li class="tone-card" [class]="'tone-' + tone(sub.color)">
+            <app-icon [name]="sub.icon" [size]="34" class="sub-icon" />
+            <h3 class="sub-title">
+              <a [routerLink]="['/', d.category.slug, sub.slug]">{{ sub.name }}</a>
+            </h3>
+            <p>{{ sub.description }}</p>
+            @if (sub.topArticles.length) {
+              <ul class="sub-top" aria-label="Cele mai citite din {{ sub.name }}">
+                @for (a of sub.topArticles; track a.id) {
+                  <li><a class="article-link" [routerLink]="['/', d.category.slug, sub.slug, a.slug]">{{ a.title }}</a></li>
+                }
+              </ul>
+            } @else {
+              <p class="sub-empty">Primele articole apar în curând.</p>
+            }
+            <a class="link-arrow sub-more" [routerLink]="['/', d.category.slug, sub.slug]" [attr.aria-label]="'Vezi toate articolele din ' + sub.name">
+              Vezi toate{{ sub.articleCount ? ' (' + sub.articleCount + ')' : '' }} →
+            </a>
+          </li>
+        }
+        <li class="sub-propose">
+          <h3 class="sub-title">Urmează și alte subcategorii</h3>
+          <p class="muted">Ce ți-ar fi de folos? Spune-ne și o luăm în calcul.</p>
+          <a class="link-arrow" [href]="proposeHref">Propune un subiect →</a>
+        </li>
+      </ul>
+    </section>
+
+    @if (d.popular.items.length) {
+      <section aria-labelledby="popular-title">
+        <h2 id="popular-title" class="section-title">Cele mai citite din {{ d.category.name }}</h2>
+        <app-ranked-articles [articles]="d.popular.items" [lined]="true" />
+      </section>
+
+      <section aria-labelledby="recent-title">
+        <h2 id="recent-title" class="section-title">Cele mai noi</h2>
+        <app-article-list [articles]="d.recent.items" [showCategory]="true" />
+      </section>
+    } @else {
+      <div class="state empty">
+        <strong>Încă nu am publicat articole aici.</strong>
+        Scriem primele articole acum, fiecare cu surse și verificat înainte de publicare.
+      </div>
+    }
+  </div>
+} @else if (notFound()) {
+  <app-not-found title="Categoria nu există." />
+} @else if (data.error()) {
+  <div class="container page">
+    <app-error-state (retry)="data.reload()" />
+  </div>
+} @else {
+  <div class="container page">
+    <app-loading [rows]="3" [height]="160" />
+  </div>
+}

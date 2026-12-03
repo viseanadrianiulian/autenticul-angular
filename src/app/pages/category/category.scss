@@ -1,0 +1,72 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 0 36px;
+  border-bottom: 1px solid var(--line);
+}
+
+h1 {
+  font-size: clamp(44px, 6.6vw, 72px);
+  line-height: 1;
+  letter-spacing: -2.5px;
+}
+
+.lead {
+  max-width: 640px;
+  font-size: 19px;
+  color: var(--muted);
+}
+
+.subs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sub-icon {
+  color: var(--tone-ink);
+}
+
+.sub-title {
+  font-size: 24px;
+}
+
+.sub-title a {
+  color: inherit;
+}
+
+.sub-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--tone-line);
+}
+
+.sub-empty {
+  padding-top: 12px;
+  border-top: 1px solid var(--tone-line);
+  font-style: italic;
+}
+
+.sub-more {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.sub-propose {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 26px;
+  border: 2px dashed #cfd8e3;
+  border-radius: var(--radius-lg);
+}
+
+.empty {
+  margin-top: 48px;
+}

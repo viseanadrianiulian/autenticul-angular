@@ -1,0 +1,92 @@
+@if (info.hasValue()) {
+  @let sub = info.value().sub;
+  @let parent = info.value().parent;
+  <div [class]="'tone-' + tone(sub.color)">
+    <div class="container page">
+      <header class="head tone-card">
+        <nav aria-label="Unde te afli">
+          <ol class="breadcrumb">
+            <li><a routerLink="/">Acasă</a></li>
+            <li><a [routerLink]="['/', parent.slug]">{{ parent.name }}</a></li>
+            <li aria-current="page">{{ sub.name }}</li>
+          </ol>
+        </nav>
+        <div class="title-row">
+          <app-icon [name]="sub.icon" [size]="44" class="head-icon" />
+          <h1>{{ sub.name }}</h1>
+        </div>
+        <p class="lead">{{ sub.description }}</p>
+      </header>
+
+      <nav class="siblings" aria-label="Alte subcategorii din {{ parent.name }}">
+        <ul class="chips">
+          @for (s of parent.children; track s.id) {
+            <li>
+              <a
+                class="chip chip-outline"
+                [class.current]="s.slug === sub.slug"
+                [attr.aria-current]="s.slug === sub.slug ? 'page' : null"
+                [routerLink]="['/', parent.slug, s.slug]"
+                >{{ s.name }}</a
+              >
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <section aria-labelledby="list-title">
+        <div class="list-head">
+          <h2 id="list-title" class="list-title">
+            Articole
+            @if (firstPage.hasValue()) {
+              <span class="count">{{ plural(total(), 'articol', 'articole') }}</span>
+            }
+          </h2>
+          <div class="sort" role="group" aria-label="Ordonează articolele">
+            <button type="button" class="sort-btn" [attr.aria-pressed]="sort() === 'recent'" (click)="setSort('recent')">
+              Cele mai noi
+            </button>
+            <button type="button" class="sort-btn" [attr.aria-pressed]="sort() === 'popular'" (click)="setSort('popular')">
+              Cele mai citite
+            </button>
+          </div>
+        </div>
+
+        @if (firstPage.hasValue()) {
+          @if (items().length) {
+            <app-article-list [articles]="items()" />
+            @if (hasMore()) {
+              <div class="more">
+                <button type="button" class="btn btn-secondary" (click)="loadMore()" [disabled]="loadingMore()">
+                  {{ loadingMore() ? 'Se încarcă…' : 'Mai multe articole' }}
+                </button>
+                @if (loadMoreError()) {
+                  <p class="field-error" role="alert">{{ loadMoreError() }}</p>
+                }
+              </div>
+            }
+          } @else {
+            <div class="state">
+              <strong>Încă nu am publicat articole în {{ sub.name }}.</strong>
+              Lucrăm la primele, fiecare cu surse și verificat înainte de publicare.
+            </div>
+          }
+        } @else if (firstPage.error()) {
+          <app-error-state title="Nu am putut încărca articolele." (retry)="firstPage.reload()" />
+        } @else {
+          <app-loading [rows]="4" [height]="96" label="Se încarcă articolele…" />
+        }
+      </section>
+    </div>
+  </div>
+} @else if (notFound()) {
+  <app-not-found title="Subcategoria nu există." />
+} @else if (info.error()) {
+  <div class="container page">
+    <app-error-state (retry)="info.reload()" />
+  </div>
+} @else {
+  <div class="container page">
+    <app-loading [rows]="3" [height]="120" />
+  </div>
+}
