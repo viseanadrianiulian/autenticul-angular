@@ -34,49 +34,113 @@
         </ul>
       </nav>
 
-      <section aria-labelledby="list-title">
-        <div class="list-head">
-          <h2 id="list-title" class="list-title">
-            Articole
-            @if (firstPage.hasValue()) {
-              <span class="count">{{ plural(total(), 'articol', 'articole') }}</span>
+      @if (stages().length) {
+        <nav class="stages" aria-label="Alege etapa">
+          <ul class="stage-list">
+            <li>
+              <a class="stage" [routerLink]="[]" [class.current]="grouped()" [attr.aria-current]="grouped() ? 'page' : null">Pe etape</a>
+            </li>
+            @for (s of stages(); track s.slug) {
+              <li>
+                <a
+                  class="stage"
+                  [routerLink]="[]"
+                  [queryParams]="{ etapa: s.slug }"
+                  [class.current]="stage()?.slug === s.slug"
+                  [attr.aria-current]="stage()?.slug === s.slug ? 'page' : null"
+                  >{{ s.label }}</a
+                >
+              </li>
             }
-          </h2>
-          <div class="sort" role="group" aria-label="Ordonează articolele">
-            <button type="button" class="sort-btn" [attr.aria-pressed]="sort() === 'recent'" (click)="setSort('recent')">
-              Cele mai noi
-            </button>
-            <button type="button" class="sort-btn" [attr.aria-pressed]="sort() === 'popular'" (click)="setSort('popular')">
-              Cele mai citite
-            </button>
-          </div>
-        </div>
+            <li>
+              <a
+                class="stage"
+                [routerLink]="[]"
+                [queryParams]="{ etapa: allStages }"
+                [class.current]="etapa() === allStages"
+                [attr.aria-current]="etapa() === allStages ? 'page' : null"
+                >Toate</a
+              >
+            </li>
+          </ul>
+        </nav>
+      }
 
-        @if (firstPage.hasValue()) {
-          @if (items().length) {
-            <app-article-list [articles]="items()" />
-            @if (hasMore()) {
-              <div class="more">
-                <button type="button" class="btn btn-secondary" (click)="loadMore()" [disabled]="loadingMore()">
-                  {{ loadingMore() ? 'Se încarcă…' : 'Mai multe articole' }}
-                </button>
-                @if (loadMoreError()) {
-                  <p class="field-error" role="alert">{{ loadMoreError() }}</p>
+      @if (grouped()) {
+        @if (groups.hasValue()) {
+          @for (g of groups.value(); track g.stage.slug) {
+            <section class="group" [attr.aria-labelledby]="'etapa-' + g.stage.slug">
+              <div class="group-head">
+                <h2 class="group-title" [id]="'etapa-' + g.stage.slug">
+                  {{ g.stage.label }}
+                  <span class="count">{{ plural(g.total, 'articol', 'articole') }}</span>
+                </h2>
+                @if (g.total > g.items.length) {
+                  <a class="link-arrow" [routerLink]="[]" [queryParams]="{ etapa: g.stage.slug }">Vezi toate →</a>
                 }
               </div>
-            }
-          } @else {
-            <div class="state">
-              <strong>Încă nu am publicat articole în {{ sub.name }}.</strong>
-              Lucrăm la primele, fiecare cu surse și verificat înainte de publicare.
-            </div>
+              @if (g.items.length) {
+                <app-article-list [articles]="g.items" />
+              } @else {
+                <p class="muted empty">Primele articole pentru {{ g.stage.label }} apar în curând.</p>
+              }
+            </section>
           }
-        } @else if (firstPage.error()) {
-          <app-error-state title="Nu am putut încărca articolele." (retry)="firstPage.reload()" />
+        } @else if (groups.error()) {
+          <app-error-state title="Nu am putut încărca articolele." (retry)="groups.reload()" />
         } @else {
           <app-loading [rows]="4" [height]="96" label="Se încarcă articolele…" />
         }
-      </section>
+      } @else {
+        <section aria-labelledby="list-title">
+          <div class="list-head">
+            <h2 id="list-title" class="list-title">
+              {{ stage()?.label ?? 'Articole' }}
+              @if (firstPage.hasValue()) {
+                <span class="count">{{ plural(total(), 'articol', 'articole') }}</span>
+              }
+            </h2>
+            <div class="sort" role="group" aria-label="Ordonează articolele">
+              <button type="button" class="sort-btn" [attr.aria-pressed]="sort() === 'recent'" (click)="setSort('recent')">
+                Cele mai noi
+              </button>
+              <button type="button" class="sort-btn" [attr.aria-pressed]="sort() === 'popular'" (click)="setSort('popular')">
+                Cele mai citite
+              </button>
+            </div>
+          </div>
+
+          @if (firstPage.hasValue()) {
+            @if (items().length) {
+              <app-article-list [articles]="items()" />
+              @if (hasMore()) {
+                <div class="more">
+                  <button type="button" class="btn btn-secondary" (click)="loadMore()" [disabled]="loadingMore()">
+                    {{ loadingMore() ? 'Se încarcă…' : 'Mai multe articole' }}
+                  </button>
+                  @if (loadMoreError()) {
+                    <p class="field-error" role="alert">{{ loadMoreError() }}</p>
+                  }
+                </div>
+              }
+            } @else if (stage(); as st) {
+              <div class="state">
+                <strong>Încă nu am publicat articole pentru {{ st.label }}.</strong>
+                Lucrăm la ele, fiecare cu surse și verificat înainte de publicare.
+              </div>
+            } @else {
+              <div class="state">
+                <strong>Încă nu am publicat articole în {{ sub.name }}.</strong>
+                Lucrăm la primele, fiecare cu surse și verificat înainte de publicare.
+              </div>
+            }
+          } @else if (firstPage.error()) {
+            <app-error-state title="Nu am putut încărca articolele." (retry)="firstPage.reload()" />
+          } @else {
+            <app-loading [rows]="4" [height]="96" label="Se încarcă articolele…" />
+          }
+        </section>
+      }
     </div>
   </div>
 } @else if (notFound()) {

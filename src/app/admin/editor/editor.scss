@@ -136,3 +136,39 @@ h1 {
   border-top: 1px solid var(--line);
   background: var(--white);
 }
+
+.stages {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.stage-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #b9c5d3;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.check:has(input:checked) {
+  border-color: var(--bleu-strong);
+  background: var(--bleu-tint);
+  color: var(--bleu-strong);
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--bleu-strong);
+}

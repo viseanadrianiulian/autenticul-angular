@@ -176,11 +176,26 @@
         <span id="sources-error" class="field-error">{{ fieldError('sources') }}</span>
       </div>
 
+      @if (stages().length) {
+        <fieldset class="field stages" aria-describedby="stages-hint">
+          <legend class="label">Etapa</legend>
+          <span class="hint" id="stages-hint">Articolul apare pe site la etapele bifate. Poți bifa mai multe.</span>
+          <div class="stage-checks">
+            @for (s of stages(); track s.slug) {
+              <label class="check">
+                <input type="checkbox" [checked]="hasTag(s.label)" (change)="toggleTag(s.label, $any($event.target).checked)" />
+                {{ s.label }}
+              </label>
+            }
+          </div>
+        </fieldset>
+      }
+
       <div class="grid-2">
         <div class="field">
           <label for="tags">Etichete</label>
           <input id="tags" name="tags" class="input" [(ngModel)]="tagsText" aria-describedby="tags-hint" />
-          <span id="tags-hint" class="hint">Despărțite prin virgulă. Ex: Trimestrul 1, somn</span>
+          <span id="tags-hint" class="hint">Despărțite prin virgulă. Ex: somn, alăptare</span>
         </div>
         <div class="field">
           <label for="imagePath">Imagine (adresă URL, opțional)</label>

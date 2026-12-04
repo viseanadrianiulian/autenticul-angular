@@ -8,6 +8,7 @@ import { AuthService } from '../../core/auth.service';
 import { Article, articleLink, toneOf } from '../../core/models';
 import { isNotFound } from '../../core/resource-helpers';
 import { SeoService } from '../../core/seo.service';
+import { stageByLabel } from '../../core/stages';
 import { formatDate, plainText, pluralRo, renderMarkdown } from '../../core/text';
 import { Icon } from '../../shared/icon';
 import { ErrorState, Loading } from '../../shared/states';
@@ -43,6 +44,8 @@ export class ArticlePage {
   protected readonly date = formatDate;
   protected readonly plural = pluralRo;
   protected readonly sourceParts = sourceParts;
+  /** Eticheta e o etapă a subcategoriei? Atunci devine link către lista etapei. */
+  protected readonly stageOf = stageByLabel;
 
   protected readonly data = rxResource({
     params: () => this.article(),

@@ -31,13 +31,16 @@ export class ApiService {
     });
   }
 
-  articles(options: { category?: string; sort?: ArticleSort; skip?: number; take?: number }): Observable<Paged<ArticleSummary>> {
+  articles(options: { category?: string; tag?: string; sort?: ArticleSort; skip?: number; take?: number }): Observable<Paged<ArticleSummary>> {
     let params = new HttpParams()
       .set('sort', options.sort ?? 'recent')
       .set('skip', options.skip ?? 0)
       .set('take', options.take ?? 10);
     if (options.category) {
       params = params.set('category', options.category);
+    }
+    if (options.tag) {
+      params = params.set('tag', options.tag);
     }
     return this.http.get<Paged<ArticleSummary>>(this.base + 'blog/articles', { params });
   }

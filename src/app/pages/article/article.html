@@ -105,7 +105,14 @@
       @if (a.tags.length) {
         <ul class="chips tags" aria-label="Etichete">
           @for (t of a.tags; track t) {
-            <li class="chip chip-outline">{{ t }}</li>
+            @let st = stageOf(a.category.slug, t);
+            @if (st) {
+              <li>
+                <a class="chip chip-outline" [routerLink]="['/', a.category.parentSlug ?? 'dezvoltare', a.category.slug]" [queryParams]="{ etapa: st.slug }">{{ t }}</a>
+              </li>
+            } @else {
+              <li class="chip chip-outline">{{ t }}</li>
+            }
           }
         </ul>
       }

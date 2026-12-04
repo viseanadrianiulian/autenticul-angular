@@ -18,6 +18,7 @@ import { of } from 'rxjs';
 import { ApiService, describeError } from '../../core/api.service';
 import { AdminArticle, articleLink } from '../../core/models';
 import { SeoService } from '../../core/seo.service';
+import { stagesFor } from '../../core/stages';
 import { formatDate, isValidSlug, renderMarkdown, slugify } from '../../core/text';
 import { Icon } from '../../shared/icon';
 import { ErrorState, Loading } from '../../shared/states';
@@ -75,6 +76,14 @@ export class AdminEditorPage {
   protected readonly slugTouched = signal(false);
   protected readonly tab = signal<'write' | 'preview'>('write');
   protected readonly preview = computed(() => renderMarkdown(this.model().content));
+  /** Etapele subcategoriei alese (ex. Mama și Bebe); se bifează și ajung în etichete. */
+  protected readonly stages = computed(() => {
+    const id = this.model().categoryId;
+    const sub = this.categories.hasValue()
+      ? this.categories.value().flatMap((root) => root.children).find((c) => c.id === id)
+      : undefined;
+    return stagesFor(sub?.slug);
+  });
 
   protected readonly saving = signal(false);
   protected readonly submitted = signal(false);
@@ -183,6 +192,23 @@ export class AdminEditorPage {
       },
       { injector: this.injector },
     );
+  }
+
+  private tagList(): string[] {
+    return this.tagsText
+      .split(',')
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0);
+  }
+
+  protected hasTag(label: string): boolean {
+    return this.tagList().includes(label);
+  }
+
+  protected toggleTag(label: string, on: boolean): void {
+    const tags = this.tagList().filter((t) => t !== label);
+    this.tagsText = (on ? [...tags, label] : tags).join(', ');
+    this.savedMessage.set('');
   }
 
   protected fieldError(field: string): string {
