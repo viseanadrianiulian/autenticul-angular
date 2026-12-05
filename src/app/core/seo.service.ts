@@ -10,11 +10,21 @@ export interface SeoData {
   path: string;
   type?: 'website' | 'article';
   noindex?: boolean;
+  /** Imaginea pentru distribuire (Facebook, WhatsApp): cale pe site sau adresă completă. */
+  image?: string | null;
   /** Date structurate JSON-LD (ex: Article). */
   jsonLd?: Record<string, unknown> | null;
 }
 
 const SITE_NAME = 'Autenticul';
+
+/** „/images/x.webp” → „https://autenticul.ro/images/x.webp”; adresele complete rămân la fel. */
+export function absoluteUrl(path: string | null | undefined): string {
+  if (!path) {
+    return '';
+  }
+  return /^https?:\/\//i.test(path) ? path : environment.siteUrl + (path.startsWith('/') ? path : '/' + path);
+}
 const JSON_LD_ID = 'autenticul-jsonld';
 
 @Injectable({ providedIn: 'root' })
@@ -38,6 +48,9 @@ export class SeoService {
     this.setMeta('property', 'og:url', url);
     this.setMeta('property', 'og:site_name', SITE_NAME);
     this.setMeta('property', 'og:locale', 'ro_RO');
+    const image = absoluteUrl(data.image);
+    this.setMeta('property', 'og:image', image);
+    this.setMeta('name', 'twitter:card', image ? 'summary_large_image' : '');
     this.setCanonical(data.noindex ? null : url);
     this.setJsonLd(data.jsonLd ?? null);
   }

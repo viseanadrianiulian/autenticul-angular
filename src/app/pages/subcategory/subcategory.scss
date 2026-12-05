@@ -100,6 +100,7 @@ h1 {
 
 /* Etapele: un rând de file, pe telefon se derulează orizontal. */
 .stages {
+  position: relative;
   margin: 24px 0 8px;
   overflow-x: auto;
   scrollbar-width: none;

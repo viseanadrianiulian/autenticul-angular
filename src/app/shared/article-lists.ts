@@ -58,7 +58,14 @@ export class RankedArticles {
   template: `
     <ul class="list">
       @for (a of articles(); track a.id) {
-        <li class="item">
+        <li class="item" [class.has-image]="!!a.imagePath">
+          @if (a.imagePath) {
+            <!-- Imaginea e decorativă și duce tot la articol; linkul principal e titlul. -->
+            <a class="thumb" [routerLink]="link(a)" tabindex="-1" aria-hidden="true">
+              <img [src]="a.imagePath" alt="" width="1600" height="900" loading="lazy" decoding="async" />
+            </a>
+          }
+          <div class="text">
           @if (showCategory()) {
             <a class="chip chip-tone" [class]="'tone-' + tone(a.category.color)" [routerLink]="['/', a.category.parentSlug ?? 'dezvoltare', a.category.slug]">{{ a.category.name }}</a>
           }
@@ -72,6 +79,7 @@ export class RankedArticles {
             }
             <span>{{ a.readingMinutes }} min de citit</span>
           </p>
+          </div>
         </li>
       }
     </ul>
@@ -83,12 +91,48 @@ export class RankedArticles {
       list-style: none;
     }
     .item {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 22px 0;
+      border-top: 1px solid var(--line);
+    }
+    .item.has-image {
+      grid-template-columns: 240px 1fr;
+      align-items: start;
+    }
+    .text {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       gap: 8px;
-      padding: 22px 0;
-      border-top: 1px solid var(--line);
+      min-width: 0;
+    }
+    .thumb {
+      display: block;
+      overflow: hidden;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+    .thumb img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+    /* Pe telefon: imagine mică, pătrată, lângă titlu. */
+    @media (max-width: 640px) {
+      .item.has-image {
+        grid-template-columns: 96px 1fr;
+        gap: 14px;
+      }
+      .thumb img {
+        aspect-ratio: 1;
+      }
+      .title {
+        font-size: 19px;
+      }
     }
     .title {
       font-size: 22px;

@@ -39,7 +39,7 @@
       </header>
 
       @if (a.imagePath) {
-        <img class="cover" [src]="a.imagePath" alt="" loading="lazy" />
+        <img class="cover" [src]="a.imagePath" alt="" width="1600" height="900" fetchpriority="high" />
       }
 
       <div class="prose" [innerHTML]="html()"></div>

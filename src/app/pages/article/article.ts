@@ -7,7 +7,7 @@ import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Article, articleLink, toneOf } from '../../core/models';
 import { isNotFound } from '../../core/resource-helpers';
-import { SeoService } from '../../core/seo.service';
+import { SeoService, absoluteUrl } from '../../core/seo.service';
 import { stageByLabel } from '../../core/stages';
 import { formatDate, plainText, pluralRo, renderMarkdown } from '../../core/text';
 import { Icon } from '../../shared/icon';
@@ -85,6 +85,7 @@ export class ArticlePage {
       description,
       path,
       type: 'article',
+      image: a.imagePath || null,
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'Article',
@@ -96,6 +97,7 @@ export class ArticlePage {
         author: a.author ? { '@type': 'Person', name: a.author } : undefined,
         publisher: { '@type': 'Organization', name: 'Autenticul', url: environment.siteUrl },
         mainEntityOfPage: environment.siteUrl + path,
+        image: a.imagePath ? absoluteUrl(a.imagePath) : undefined,
         articleSection: a.category.name,
         keywords: a.tags?.length ? a.tags.join(', ') : undefined,
       },

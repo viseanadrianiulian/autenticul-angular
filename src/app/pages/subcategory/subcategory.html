@@ -35,7 +35,7 @@
       </nav>
 
       @if (stages().length) {
-        <nav class="stages" aria-label="Alege etapa">
+        <nav #stageNav class="stages" aria-label="Alege etapa">
           <ul class="stage-list">
             <li>
               <a class="stage" [routerLink]="[]" [class.current]="grouped()" [attr.aria-current]="grouped() ? 'page' : null">Pe etape</a>

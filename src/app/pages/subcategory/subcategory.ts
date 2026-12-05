@@ -1,5 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { forkJoin, map, of } from 'rxjs';
@@ -97,7 +109,19 @@ export class SubcategoryPage {
 
   protected readonly notFound = computed(() => isNotFound(this.info.error()));
 
+  private readonly stageNav = viewChild<ElementRef<HTMLElement>>('stageNav');
+
   constructor() {
+    // Pe telefon rândul de etape se derulează; aducem etapa aleasă în mijlocul lui.
+    afterRenderEffect(() => {
+      this.etapa();
+      const nav = this.stageNav()?.nativeElement;
+      const current = nav?.querySelector<HTMLElement>('.stage.current');
+      if (nav && current && nav.scrollWidth > nav.clientWidth) {
+        nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+      }
+    });
+
     effect(() => {
       if (this.info.hasValue()) {
         const { sub, parent } = this.info.value();

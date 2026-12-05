@@ -46,6 +46,9 @@ h1 {
 .cover {
   display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
   margin-bottom: 32px;
   border-radius: var(--radius);
 }

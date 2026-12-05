@@ -198,8 +198,9 @@
           <span id="tags-hint" class="hint">Despărțite prin virgulă. Ex: somn, alăptare</span>
         </div>
         <div class="field">
-          <label for="imagePath">Imagine (adresă URL, opțional)</label>
-          <input id="imagePath" name="imagePath" class="input" type="url" [ngModel]="m.imagePath" (ngModelChange)="update('imagePath', $event)" />
+          <label for="imagePath">Imagine (opțional)</label>
+          <input id="imagePath" name="imagePath" class="input" [ngModel]="m.imagePath" (ngModelChange)="update('imagePath', $event)" aria-describedby="image-hint" />
+          <span id="image-hint" class="hint">Ex: /images/articole/adresa-articolului.webp sau o adresă completă https://…</span>
         </div>
       </div>
 
