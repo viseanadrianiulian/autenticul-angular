@@ -1,0 +1,87 @@
+<div class="container page">
+  <header class="head">
+    <div>
+      <h1>Articole</h1>
+      @if (list.hasValue()) {
+        <p class="muted">
+          {{ counts().all }} în total · {{ counts().published }} publicate · {{ counts().drafts }} ciorne
+        </p>
+      }
+    </div>
+    <a class="btn" routerLink="/admin/articol/nou"><app-icon name="plus" [size]="18" /> Articol nou</a>
+  </header>
+
+  <div class="filters">
+    <div class="field search">
+      <label for="q">Caută după titlu sau subcategorie</label>
+      <input id="q" class="input" type="search" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+    </div>
+    <div class="field">
+      <label for="status">Stare</label>
+      <select id="status" class="select" [ngModel]="status()" (ngModelChange)="status.set($event)">
+        <option value="toate">Toate</option>
+        <option value="publicate">Publicate</option>
+        <option value="ciorne">Ciorne</option>
+      </select>
+    </div>
+  </div>
+
+  @if (list.hasValue()) {
+    @if (filtered().length) {
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Lista articolelor</caption>
+          <thead>
+            <tr>
+              <th scope="col">Titlu</th>
+              <th scope="col">Subcategorie</th>
+              <th scope="col">Stare</th>
+              <th scope="col" class="num">Citiri</th>
+              <th scope="col">Modificat</th>
+              <th scope="col"><span class="visually-hidden">Acțiuni</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of filtered(); track a.id) {
+              <tr>
+                <td class="title">
+                  <a [routerLink]="['/admin/articol', a.id]">{{ a.title }}</a>
+                </td>
+                <td>{{ a.category.name }}</td>
+                <td>
+                  <span class="status" [class.published]="a.isPublished">{{ a.isPublished ? 'Publicat' : 'Ciornă' }}</span>
+                </td>
+                <td class="num">{{ a.viewCount }}</td>
+                <td class="nowrap">{{ date(a.lastModifiedDate ?? a.createdDate) }}</td>
+                <td class="actions">
+                  <a class="btn btn-quiet" [routerLink]="['/admin/articol', a.id]" [attr.aria-label]="'Editează ' + a.title">
+                    <app-icon name="edit" [size]="18" /> Editează
+                  </a>
+                  @if (a.isPublished) {
+                    <a class="btn btn-quiet" [routerLink]="link(a)" [attr.aria-label]="'Vezi pe site ' + a.title">
+                      <app-icon name="eye" [size]="18" /> Vezi
+                    </a>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (counts().all) {
+      <div class="state">
+        <strong>Niciun articol nu se potrivește.</strong>
+        Schimbă căutarea sau starea.
+      </div>
+    } @else {
+      <div class="state">
+        <strong>Nu există încă articole.</strong>
+        Începe cu primul: <a routerLink="/admin/articol/nou">Articol nou</a>.
+      </div>
+    }
+  } @else if (list.error()) {
+    <app-error-state title="Nu am putut încărca articolele." (retry)="list.reload()" />
+  } @else {
+    <app-loading [rows]="5" [height]="48" label="Se încarcă articolele…" />
+  }
+</div>

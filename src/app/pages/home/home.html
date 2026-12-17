@@ -1,0 +1,61 @@
+<div class="container page">
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title">Informații verificate pentru momentele <em>importante</em> din viață.</h1>
+
+    <ul class="principles">
+      @for (p of principles; track p.title) {
+        <li class="card principle">
+          <app-icon [name]="p.icon" [size]="32" class="principle-icon" />
+          <div>
+            <h2 class="principle-title">{{ p.title }}</h2>
+            <p class="muted">{{ p.text }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="top-title">
+    <h2 id="top-title" class="section-title">Cele mai citite</h2>
+
+    @if (blocks.hasValue()) {
+      <div class="blocks">
+        @for (block of blocks.value(); track block.category.id) {
+          <section class="tone-card tone-bleu block" [attr.aria-labelledby]="'cat-' + block.category.slug">
+            <div>
+              <h3 class="block-title" [id]="'cat-' + block.category.slug">{{ block.category.name }}</h3>
+              <p class="block-desc">{{ block.category.description }}</p>
+            </div>
+
+            <ul class="chips" aria-label="Subcategorii">
+              @for (sub of block.category.children; track sub.id) {
+                <li><a class="chip" [routerLink]="['/', block.category.slug, sub.slug]">{{ sub.name }}</a></li>
+              }
+            </ul>
+
+            @if (block.top.length) {
+              <app-ranked-articles [articles]="block.top" />
+            } @else {
+              <p class="block-empty">Primele articole apar aici în curând.</p>
+            }
+
+            <a class="link-arrow block-link" [routerLink]="['/', block.category.slug]">Intră în {{ block.category.name }} →</a>
+          </section>
+        }
+
+        <section class="block block-soon" aria-labelledby="soon-title">
+          <h3 id="soon-title" class="block-title">Recomandări Firme</h3>
+          <p class="muted">
+            Firme verificate după criterii publice, cu păreri doar de la clienți reali. Lucrăm la ea după ce zona
+            Dezvoltare e gata.
+          </p>
+          <span class="soon-tag">În curând</span>
+        </section>
+      </div>
+    } @else if (blocks.error()) {
+      <app-error-state (retry)="blocks.reload()" />
+    } @else {
+      <app-loading [rows]="1" [height]="360" label="Se încarcă cele mai citite articole…" />
+    }
+  </section>
+</div>

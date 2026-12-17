@@ -1,0 +1,50 @@
+<a class="skip-link" href="#continut" (click)="skipToContent($event)">Sari la conținut</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" routerLink="/" aria-label="Autenticul, pagina principală">autenticul</a>
+
+    <nav class="site-nav" aria-label="Navigare principală">
+      <ul>
+        <li>
+          <a routerLink="/dezvoltare" routerLinkActive="active" ariaCurrentWhenActive="page">Dezvoltare</a>
+        </li>
+        <li>
+          <span class="soon" aria-disabled="true">
+            Recomandări Firme <span class="soon-badge">în curând</span>
+          </span>
+        </li>
+        <li>
+          <a routerLink="/cum-lucram" routerLinkActive="active" ariaCurrentWhenActive="page">Cum lucrăm</a>
+        </li>
+        @if (auth.isAdmin()) {
+          <li>
+            <a routerLink="/admin" routerLinkActive="active" class="admin-link">Admin</a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="continut" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-about">
+      <span class="brand brand-small">autenticul</span>
+      <p>Informații verificate, cu surse. Fără conținut plătit.</p>
+    </div>
+    <ul class="footer-links">
+      <li><a routerLink="/cum-lucram">Cum lucrăm</a></li>
+      <li><a [href]="'mailto:' + contactEmail + '?subject=Am%20g%C4%83sit%20o%20gre%C8%99eal%C4%83'">Raportează o greșeală</a></li>
+      <li><a [href]="'mailto:' + contactEmail">Contact</a></li>
+      @if (auth.isAdmin()) {
+        <li><button type="button" class="link-button" (click)="logout()">Ieși din cont</button></li>
+      }
+    </ul>
+    <p class="copyright">© {{ year }} Autenticul</p>
+  </div>
+</footer>
