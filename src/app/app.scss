@@ -1,0 +1,189 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+  outline: none;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+}
+
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+.brand {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand:hover {
+  text-decoration: none;
+  color: var(--bleu-strong);
+}
+
+.brand-small {
+  font-size: 20px;
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a,
+.soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.site-nav a:hover {
+  background: var(--bleu-tint);
+  text-decoration: none;
+}
+
+.site-nav a.active {
+  color: var(--bleu-strong);
+  background: var(--bleu-tint);
+}
+
+.soon {
+  color: var(--muted);
+  cursor: default;
+}
+
+.soon-badge {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.admin-link {
+  border: 1px dashed var(--bleu-strong);
+}
+
+.site-footer {
+  margin-top: 40px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px 32px;
+  padding-top: 32px;
+  padding-bottom: 32px;
+}
+
+.footer-about p {
+  margin-top: 4px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-items: center;
+}
+
+.footer-links a,
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.copyright {
+  grid-column: 1 / -1;
+  font-size: 14px;
+}
+
+/* Pe telefon: meniul stă pe un singur rând, care se derulează orizontal dacă nu încape. */
+@media (max-width: 640px) {
+  .header-inner {
+    gap: 6px;
+    padding-top: 12px;
+    padding-bottom: 8px;
+  }
+
+  .site-nav {
+    width: calc(100% + 20px);
+    margin-left: -10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-nav ul {
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+
+  .site-nav li {
+    flex-shrink: 0;
+  }
+
+  .site-nav a,
+  .soon {
+    padding: 8px 9px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  /* „Recomandări Firme” rămâne gri și nelegat; eticheta nu mai încape pe ecranele mici. */
+  .soon-badge {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .footer-inner {
+    grid-template-columns: 1fr;
+  }
+}
